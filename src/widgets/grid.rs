@@ -1,4 +1,4 @@
-use leptos::prelude::*;
+use leptos::{logging, prelude::*};
 
 use crate::{Color, Frame, use_frame, use_frames};
 
@@ -17,6 +17,12 @@ pub fn Grid(
     children: Children,
 ) -> impl IntoView {
     let f = use_frame();
+
+    if rows == 0 || cols == 0 {
+        logging::warn!("Grid: `rows` and `cols` must be positive");
+    }
+    let rows = rows.max(1);
+    let cols = cols.max(1);
 
     let max = cols * rows;
 

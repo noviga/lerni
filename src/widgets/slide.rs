@@ -31,10 +31,9 @@ pub fn Slide(
     #[prop(optional)] panel: Option<AnyView>,
     children: Children,
 ) -> impl IntoView {
-    let panels: Option<Arc<Mutex<VecDeque<AnyView>>>> = use_context();
+    let panels: Option<Arc<Mutex<VecDeque<Option<AnyView>>>>> = use_context();
     if let Some(panels) = panels {
-        let mut panels = panels.lock().unwrap();
-        panels.push_back(panel.unwrap_or_else(|| view!().into_any()));
+        panels.lock().unwrap().push_back(panel);
     }
 
     let refresh_signal = use_context::<RefreshSignal>();
@@ -77,12 +76,12 @@ pub fn Slide(
         set_pointer_position.set((px, py));
     };
     let on_mouse_click = move |e: MouseEvent| {
-        if let Some(f) = &on_click {
-            if let Some(svg) = svg_ref.get() {
-                let x = e.offset_x() * WIDTH / svg.client_width();
-                let y = e.offset_y() * HEIGHT / svg.client_height();
-                f.run((x, y));
-            }
+        if let Some(f) = &on_click
+            && let Some(svg) = svg_ref.get()
+        {
+            let x = e.offset_x() * WIDTH / svg.client_width();
+            let y = e.offset_y() * HEIGHT / svg.client_height();
+            f.run((x, y));
         }
     };
     let (pointer_in, set_pointer_in) = signal(false);
@@ -110,16 +109,16 @@ pub fn Slide(
         Default::default()
     };
 
-    let node_ref = node_ref.unwrap_or_else(NodeRef::new);
+    let node_ref = node_ref.unwrap_or_default();
 
     Effect::new(move |_| {
         if let Some(refresh) = refresh_signal {
             refresh.0.get();
         }
-        if is_active_slide(node_ref) {
-            if let Some(cb) = on_refresh {
-                cb.run(())
-            }
+        if is_active_slide(node_ref)
+            && let Some(cb) = on_refresh
+        {
+            cb.run(())
         }
     });
 
