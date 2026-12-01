@@ -79,8 +79,7 @@ pub fn Text<T: IntoStrings>(
     sentences.extend(
         strings
             .into_iter()
-            .map(|s| (s.children.into_inner())().into_inner().into_strings())
-            .flatten(),
+            .flat_map(|s| (s.children.into_inner())().into_inner().into_strings()),
     );
     let f = use_frame();
     let Output {
@@ -174,10 +173,13 @@ pub fn Text<T: IntoStrings>(
         if let Some(svg) = svg {
             let x = e.offset_x() * svg.width / svg.client_width;
             let y = e.offset_y() * svg.height / svg.client_height;
-            if x >= f.x && x <= f.x + f.width && y >= f.y && y <= f.y + f.height {
-                if let Some(index) = find_word_index(x, y, &r) {
-                    words_read.set(index + 1);
-                }
+            if x >= f.x
+                && x <= f.x + f.width
+                && y >= f.y
+                && y <= f.y + f.height
+                && let Some(index) = find_word_index(x, y, &r)
+            {
+                words_read.set(index + 1);
             }
         }
         if let Some(cb) = on_click {
@@ -185,7 +187,10 @@ pub fn Text<T: IntoStrings>(
         }
     };
 
-    Effect::new(move |_| letters_read.set(letter_counters[0..words_read.get()].iter().sum()));
+    Effect::new(move |_| {
+        let words_read = words_read.get().min(letter_counters.len());
+        letters_read.set(letter_counters[0..words_read].iter().sum());
+    });
 
     let expand = text_width(" ", &canvas) / 2 + 1;
 
@@ -280,7 +285,7 @@ fn shuffle_word(word: &str) -> String {
         let len = word.len();
         if len > 3 {
             let start = rng.random_range(1..len / 2);
-            let end = rng.random_range((len + 1) / 2..len);
+            let end = rng.random_range(len.div_ceil(2)..len);
             word[start..end].shuffle(&mut rng);
         }
         word.into_iter().collect()
@@ -355,14 +360,14 @@ fn text_height(sentences: &[String], props: &TextProperties, width: i32) -> i32 
 
 fn wrap(sentences: Vec<String>, props: &TextProperties, frame: &Frame, valign: &VAlign) -> Output {
     let mut props = props.clone();
-    if props.font_size == 0 {
+    if props.font_size == 0 && !sentences.is_empty() {
         loop {
             props.font_size += 1;
             if text_height(&sentences, &props, frame.width) > frame.height {
                 break;
             }
         }
-        props.font_size -= 1;
+        props.font_size = (props.font_size - 1).max(1);
     }
 
     let canvas = canvas_context(&props);

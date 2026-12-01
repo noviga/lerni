@@ -20,11 +20,15 @@ pub fn Row(
         logging::warn!("Row: either `cols` or `stretch` must be specified");
     }
 
-    let stretch = if let Some(cols) = cols {
+    let mut stretch = if let Some(cols) = cols {
         (0..cols).map(|i| *stretch.get(i).unwrap_or(&1)).collect()
     } else {
         stretch
     };
+    if !stretch.is_empty() && stretch.iter().sum::<i32>() <= 0 {
+        logging::warn!("Row: `stretch` must sum to a positive value, using equal columns instead");
+        stretch = vec![1; stretch.len()];
+    }
     let denominator: i32 = stretch.iter().sum();
     let cols = stretch.len();
 

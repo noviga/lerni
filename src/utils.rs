@@ -72,10 +72,10 @@ pub mod keys {
 
 /// Check whether a slide is active.
 pub fn is_active_slide(node_ref: NodeRef<Div>) -> bool {
-    if let Some(node) = node_ref.get() {
-        if let Some(parent) = node.parent_element() {
-            return parent.get_attribute("hidden").is_none();
-        }
+    if let Some(node) = node_ref.get()
+        && let Some(parent) = node.parent_element()
+    {
+        return parent.get_attribute("hidden").is_none();
     }
 
     false

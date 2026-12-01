@@ -33,7 +33,7 @@ pub fn SlideShow(
     let pointer = RwSignal::new(true);
     provide_context(PointerSignal::new(pointer.read_only()));
 
-    let panels = Arc::new(Mutex::new(VecDeque::<AnyView>::new()));
+    let panels = Arc::new(Mutex::new(VecDeque::<Option<AnyView>>::new()));
     provide_context(Arc::clone(&panels));
 
     let page = RwSignal::new(current);
@@ -41,8 +41,7 @@ pub fn SlideShow(
     children.extend(
         slide_set
             .into_iter()
-            .map(|c| Vec::from((c.children)().nodes))
-            .flatten(),
+            .flat_map(|c| Vec::from((c.children)().nodes)),
     );
     let count = children.len();
 
@@ -245,9 +244,9 @@ fn is_page_number_visible(index: usize, current: usize, count: usize) -> bool {
 }
 
 fn history_back(_event: MouseEvent) {
-    if let Some(window) = web_sys::window() {
-        if let Ok(history) = window.history() {
-            history.back().unwrap_or_default();
-        }
+    if let Some(window) = web_sys::window()
+        && let Ok(history) = window.history()
+    {
+        history.back().unwrap_or_default();
     }
 }
