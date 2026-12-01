@@ -1,5 +1,5 @@
 use leptos::{ev::keydown, logging, prelude::*};
-use leptos_use::use_event_listener;
+use leptos_use_event_listener::use_event_listener;
 use lerni::*;
 
 /// Hello world example.

@@ -2,7 +2,7 @@ use leptos::{
     ev::{keydown, resize},
     prelude::*,
 };
-use leptos_use::*;
+use leptos_use_event_listener::use_event_listener;
 use std::{
     collections::{BTreeSet, VecDeque},
     sync::{Arc, Mutex},
