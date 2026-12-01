@@ -111,7 +111,7 @@ Static assets can be embedded at compile time: `include_str!("logo.svg")` for `S
   5. A link entry in `dist/index.html`
 - **Dependencies**: keep `getrandom` (feature `wasm_js`) and `rand` (`default-features = false`, `thread_rng`) configured for wasm; `web-sys` features are enumerated in `Cargo.toml` — add the ones you use.
 - **Changelog**: update `CHANGELOG.md` (Keep a Changelog format) for user-facing changes.
-- **Commits**: Conventional Commits (`feat:`, `fix:`, `chore:`, …); work lands on `master` via PRs.
+- **Commits**: Conventional Commits (`feat:`, `fix:`, `chore:`, …), one line only (no body); work lands on `master` via PRs.
 
 ## CI
 

@@ -4,7 +4,7 @@ use leptos::{
     prelude::*,
     svg::Svg,
 };
-use leptos_use::*;
+use leptos_use_event_listener::use_event_listener;
 use std::{
     collections::VecDeque,
     sync::{Arc, Mutex},
